@@ -255,6 +255,17 @@ html.hide-notes .note{display:none!important}
 .logo-card img{width:100%;height:auto;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))}
 .quote{font:500 clamp(24px,3vw,36px)/1.3 var(--head);letter-spacing:-.015em;max-width:26ch}
 
+/* ---------- reviews ---------- */
+.revs{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(12px,1.6vw,20px)}
+.rev{margin:0;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:var(--radius);padding:clamp(24px,3vw,40px);display:flex;flex-direction:column;gap:18px}
+.rev .stars{color:#E0A100;font-size:20px;line-height:1;letter-spacing:.12em}
+.rev blockquote{margin:0;font-size:clamp(17px,1.5vw,20px);line-height:1.55;text-wrap:pretty}
+.rev.short blockquote{font:600 clamp(30px,3.2vw,42px)/1.15 var(--head);letter-spacing:-.02em}
+.rev figcaption{margin-top:auto;padding-top:8px;display:grid;gap:2px}
+.rev figcaption span{color:var(--ink-muted);font-size:14.5px}
+.rev-foot{margin-top:24px;color:var(--ink-muted)}
+@media (max-width:900px){.revs{grid-template-columns:1fr}}
+
 /* ---------- CTA band ---------- */
 .cta{padding:clamp(72px,9vw,120px) 0;text-align:center}
 .cta h2{max-width:20ch;margin:0 auto 18px}
@@ -390,3 +401,10 @@ dialog.lb::backdrop{background:rgba(5,6,7,.94)}
 @media (max-width:640px){.tlink{display:inline-block;padding:10px 0 4px}}
 .type-pick label:has(input:checked){border-color:var(--accent)}
 .type-pick label:has(input:checked)::after{content:"";position:absolute;top:16px;right:16px;width:20px;height:20px;border-radius:50%;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2.4'%3E%3Cpath d='m5.5 10.5 3 3 6-6.5'/%3E%3C/svg%3E") center/14px no-repeat}
+
+/* Dec 5 2026: booking system additions */
+.steps.six{grid-template-columns:repeat(3,1fr)}
+@media (max-width:900px){.steps.six{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.steps.six{grid-template-columns:1fr}}
+.svc .price{color:var(--text);font:600 15px/1.3 var(--head);margin-top:4px;min-height:1.3em}
+.svc .btn{justify-self:start;margin-top:6px}

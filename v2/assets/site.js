@@ -5,6 +5,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canHover = matchMedia('(hover: hover)').matches;
+  const B = document.getElementById('mc508') || document.body;  // Squarespace mounts the site in #mc508
 
   /* ---- preview notes toggle (preview only) ---- */
   const notesBtn = $('[data-notes]');
@@ -22,11 +23,11 @@
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const menuBtn = $('.menu-btn');
   menuBtn?.addEventListener('click', () => {
-    const open = !document.body.classList.contains('menu-open');
-    document.body.classList.toggle('menu-open', open);
+    const open = !B.classList.contains('menu-open');
+    B.classList.toggle('menu-open', open);
     menuBtn.setAttribute('aria-expanded', open);
   });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('menu-open')) menuBtn.click(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && B.classList.contains('menu-open')) menuBtn.click(); });
 
   /* ---- autoplay loops: only while on screen, never on reduced motion ---- */
   const loops = $$('video[data-loop]');
@@ -54,14 +55,15 @@
   $$('[data-filter-root]').forEach(root => {
     const grid = $('[data-grid]', root);
     const tiles = $$('.tile', grid);
-    const state = { cat: root.dataset.cat || 'all', tag: 'all', kind: 'all' };
+    const state = { cat: root.dataset.cat || 'all', tag: 'all', kind: 'all', ind: 'all' };
     const empty = $('.empty', root);
     const apply = () => {
       let n = 0;
       tiles.forEach(t => {
         const ok = (state.cat === 'all' || t.dataset.cat === state.cat)
           && (state.tag === 'all' || t.dataset.tags.split(' ').includes(state.tag))
-          && (state.kind === 'all' || t.dataset.kind === state.kind);
+          && (state.kind === 'all' || t.dataset.kind === state.kind)
+          && (state.ind === 'all' || (t.dataset.ind || '').split(' ').includes(state.ind));
         t.hidden = !ok; if (ok) n++;
       });
       if (empty) empty.hidden = n > 0;
@@ -84,6 +86,18 @@
     const show = new URLSearchParams(location.search).get('show');
     if (show) $(`[data-set="cat:${show}"]`, root)?.click(); else apply();
   });
+
+  /* ---- services page: prices come from the booking app, and only show if Drew turned them on ---- */
+  if ($('[data-prices]') && !window.APP508) $$('[data-price]').forEach(el => { if (!el.textContent) el.textContent = 'Quoted per project'; });
+  if ($('[data-prices]') && window.APP508) {
+    fetch(window.APP508 + '/api/public/services').then(r => r.json()).then(d => {
+      for (const s of d.services || []) {
+        const el = $(`[data-slug="${s.slug}"] [data-price]`);
+        if (!el) continue;
+        el.textContent = s.price_cents ? '$' + (s.price_cents / 100).toLocaleString('en-US') + (s.group === 'monthly' ? '/month' : '') : (s.group === 'monthly' ? 'Custom monthly pricing' : 'Quoted per project');
+      }
+    }).catch(() => {}).finally(() => $$('[data-price]').forEach(el => { if (!el.textContent) el.textContent = 'Quoted per project'; }));
+  }
 
   /* ---- lightbox ---- */
   const lb = $('dialog.lb');
